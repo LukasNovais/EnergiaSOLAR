@@ -255,10 +255,24 @@
         .prop-header {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
+            align-items: center;
             border-bottom: 3px solid var(--primary);
             padding-bottom: 1rem;
             margin-bottom: 1.5rem;
+            gap: 1rem;
+        }
+
+        .prop-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        #p-emp-logo {
+            max-height: 75px;
+            max-width: 170px;
+            object-fit: contain;
+            display: none;
         }
 
         .prop-company h1 {
@@ -274,6 +288,7 @@
         .prop-meta {
             text-align: right;
             font-size: 0.85rem;
+            white-space: nowrap;
         }
 
         .prop-banner {
@@ -597,10 +612,13 @@
         <!-- Documento A4 -->
         <div id="proposta-a4">
             <div class="prop-header">
-                <div class="prop-company">
-                    <h1 id="p-emp-nome">Sua Empresa Solar LTDA</h1>
-                    <p id="p-emp-cnpj">CNPJ: 00.000.000/0001-00</p>
-                    <p id="p-emp-contato">Tel/WhatsApp: (00) 00000-0000 | contato@suaempresa.com.br</p>
+                <div class="prop-brand">
+                    <img id="p-emp-logo" alt="Logomarca da Empresa">
+                    <div class="prop-company">
+                        <h1 id="p-emp-nome">Sua Empresa Solar LTDA</h1>
+                        <p id="p-emp-cnpj">CNPJ: 00.000.000/0001-00</p>
+                        <p id="p-emp-contato">Tel/WhatsApp: (00) 00000-0000 | contato@suaempresa.com.br</p>
+                    </div>
                 </div>
                 <div class="prop-meta">
                     <strong>PROPOSTA COMERCIAL</strong><br>
@@ -707,6 +725,14 @@
                         <label>E-mail / Site</label>
                         <input type="text" id="cfg-email" placeholder="contato@empresa.com.br">
                     </div>
+                    <div class="form-group">
+                        <label>Logomarca da Empresa (PNG, JPG, SVG)</label>
+                        <input type="file" id="cfg-logo" accept="image/*" onchange="processarLogo(event)">
+                        <div id="cfg-logo-preview-box" style="display:none; margin-top:0.5rem; align-items:center; gap:0.75rem;">
+                            <img id="cfg-logo-preview" alt="Prévia da Logomarca" style="max-height:60px; max-width:160px; border:1px solid var(--border); border-radius:6px; padding:4px; background:#fff;">
+                            <button type="button" class="btn btn-outline" style="padding:0.35rem 0.7rem; font-size:0.8rem;" onclick="removerLogo()">Remover Logo</button>
+                        </div>
+                    </div>
                 </div>
                 <div class="actions-bar">
                     <button type="submit" class="btn btn-primary">💾 Salvar Dados da Empresa</button>
@@ -724,7 +750,8 @@
         nome: 'SolarPro Energia Fotovoltaica',
         cnpj: '00.000.000/0001-00',
         tel: '(62) 99999-0000',
-        email: 'contato@solarpro.com.br'
+        email: 'contato@solarpro.com.br',
+        logo: ''
     };
     let projetoAtualProposta = null;
 
@@ -897,6 +924,15 @@
     // Preencher Folha A4 da Proposta
     function preencherProposta(p) {
         projetoAtualProposta = p;
+        const logoImg = document.getElementById('p-emp-logo');
+        if (configEmpresa.logo) {
+            logoImg.src = configEmpresa.logo;
+            logoImg.style.display = 'block';
+        } else {
+            logoImg.src = '';
+            logoImg.style.display = 'none';
+        }
+
         document.getElementById('p-emp-nome').innerText = configEmpresa.nome;
         document.getElementById('p-emp-cnpj').innerText = 'CNPJ: ' + configEmpresa.cnpj;
         document.getElementById('p-emp-contato').innerText = `WhatsApp: ${configEmpresa.tel} | ${configEmpresa.email}`;
@@ -1093,11 +1129,41 @@
     }
 
     // Configurações da Empresa
+    function processarLogo(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            configEmpresa.logo = e.target.result;
+            atualizarPreviewLogo();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function removerLogo() {
+        configEmpresa.logo = '';
+        document.getElementById('cfg-logo').value = '';
+        atualizarPreviewLogo();
+    }
+
+    function atualizarPreviewLogo() {
+        const box = document.getElementById('cfg-logo-preview-box');
+        const img = document.getElementById('cfg-logo-preview');
+        if (configEmpresa.logo) {
+            img.src = configEmpresa.logo;
+            box.style.display = 'flex';
+        } else {
+            img.src = '';
+            box.style.display = 'none';
+        }
+    }
+
     function carregarConfigEmpresa() {
         document.getElementById('cfg-nome').value = configEmpresa.nome || '';
         document.getElementById('cfg-cnpj').value = configEmpresa.cnpj || '';
         document.getElementById('cfg-tel').value = configEmpresa.tel || '';
         document.getElementById('cfg-email').value = configEmpresa.email || '';
+        atualizarPreviewLogo();
     }
 
     function salvarConfigEmpresa(event) {
@@ -1106,7 +1172,8 @@
             nome: document.getElementById('cfg-nome').value,
             cnpj: document.getElementById('cfg-cnpj').value,
             tel: document.getElementById('cfg-tel').value,
-            email: document.getElementById('cfg-email').value
+            email: document.getElementById('cfg-email').value,
+            logo: configEmpresa.logo || ''
         };
         localStorage.setItem('solarpro_empresa', JSON.stringify(configEmpresa));
         alert('✅ Dados da empresa salvos!');
