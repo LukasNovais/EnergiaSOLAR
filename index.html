@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SolarPro - Sistema de Projetos e Propostas Fotovoltaicas</title>
+    <style>
+        :root {
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --secondary: #f59e0b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --success: #16a34a;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        /* Navegação */
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        nav {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        nav button {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        nav button:hover, nav button.active {
+            background: var(--secondary);
+            color: #0f172a;
+            border-color: var(--secondary);
+        }
+
+        /* Container Principal */
+        .container {
+            max-width: 1150px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Cards e Formulários */
+        .card {
+            background: var(--card);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        input, select, textarea {
+            padding: 0.65rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            width: 100%;
+            background: #fff;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+        }
+
+        /* Painel de Resultados em Tempo Real */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .kpi-box {
+            background: #f8fafc;
+            border-left: 4px solid var(--primary);
+            padding: 1rem;
+            border-radius: 6px;
+        }
+
+        .kpi-box.highlight {
+            border-left-color: var(--secondary);
+            background: #fffbeb;
+        }
+
+        .kpi-title {
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .kpi-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-top: 0.25rem;
+        }
+
+        /* Botões */
+        .btn {
+            padding: 0.7rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: 0.2s;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: var(--secondary); color: #0f172a; }
+        .btn-secondary:hover { filter: brightness(0.95); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .btn-outline:hover { background: #e2e8f0; }
+
+        .actions-bar {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+
+        /* Tabela de Projetos Salvos */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .badge-pending { background: #fef3c7; color: #92400e; }
+        .badge-approved { background: #dcfce7; color: #166534; }
+
+        /* Área da Proposta (Folha A4) */
+        #proposta-a4 {
+            background: white;
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 15mm;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+            color: #1e293b;
+        }
+
+        .prop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .prop-company h1 {
+            color: var(--primary-dark);
+            font-size: 1.6rem;
+        }
+
+        .prop-company p {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .prop-meta {
+            text-align: right;
+            font-size: 0.85rem;
+        }
+
+        .prop-banner {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 1.2rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .prop-section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            text-transform: uppercase;
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 0.3rem;
+            margin: 1.2rem 0 0.8rem 0;
+        }
+
+        .prop-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .prop-box {
+            background: #f8fafc;
+            padding: 0.85rem;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .prop-price-box {
+            background: #ecfdf5;
+            border: 2px solid var(--primary);
+            padding: 1.2rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .prop-footer {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #cbd5e1;
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        /* Regras de Impressão / Geração de PDF */
+        @media print {
+            body { background: white; }
+            header, .no-print, #tab-novo, #tab-salvos, #tab-config {
+                display: none !important;
+            }
+            #tab-proposta {
+                display: block !important;
+            }
+            .container {
+                margin: 0;
+                padding: 0;
+                max-width: 100%;
+            }
+            #proposta-a4 {
+                box-shadow: none;
+                padding: 0;
+                width: 100%;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="no-print">
+    <div class="logo">☀️ Solar<span>Pro</span> Gestão</div>
+    <nav>
+        <button class="active" onclick="mudarAba('novo', this)">+ Novo Projeto / Orçamento</button>
+        <button onclick="mudarAba('salvos', this)">📁 Projetos Salvos (<span id="contador-projetos">0</span>)</button>
+        <button onclick="mudarAba('proposta', this)">📄 Visualizar Proposta / PDF</button>
+        <button onclick="mudarAba('config', this)">⚙️ Minha Empresa</button>
+    </nav>
+</header>
+
+<div class="container">
+
+    <!-- ABA 1: NOVO PROJETO E ORÇAMENTO -->
+    <div id="tab-novo" class="tab-content active">
+        <form id="form-projeto" onsubmit="salvarProjeto(event)">
+            <input type="hidden" id="projeto-id">
+
+            <div class="card">
+                <h2>1. Dados do Cliente e Localização</h2>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Nome Completo / Razão Social *</label>
+                        <input type="text" id="cli-nome" required placeholder="Ex: João da Silva">
+                    </div>
+                    <div class="form-group">
+                        <label>WhatsApp (com DDD) *</label>
+                        <input type="tel" id="cli-whatsapp" required placeholder="Ex: 62999998888">
+                    </div>
+                    <div class="form-group">
+                        <label>Cidade / Estado *</label>
+                        <input type="text" id="cli-cidade" required placeholder="Ex: Caldas Novas - GO">
+                    </div>
+                    <div class="form-group">
+                        <label>Concessionária Local</label>
+                        <input type="text" id="cli-concessionaria" placeholder="Ex: Equatorial, Enel, Cemig...">
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de Ligação / Padrão</label>
+                        <select id="cli-padrao" onchange="calcularSistema()">
+                            <option value="30">Monofásico (Taxa mín. 30 kWh)</option>
+                            <option value="50">Bifásico (Taxa mín. 50 kWh)</option>
+                            <option value="100" selected>Trifásico (Taxa mín. 100 kWh)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de Telhado / Estrutura</label>
+                        <select id="cli-telhado">
+                            <option value="Cerâmico / Colonial">Cerâmico / Colonial</option>
+                            <option value="Fibrocimento">Fibrocimento</option>
+                            <option value="Metálico / Zinco">Metálico / Zinco</option>
+                            <option value="Laje (Triângulo)">Laje (Triângulo)</option>
+                            <option value="Solo (Usina)">Solo (Usina)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>2. Consumo e Dimensionamento Técnico</h2>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Consumo Médio Mensal (kWh) *</label>
+                        <input type="number" id="tec-consumo" required value="600" min="50" oninput="calcularSistema()">
+                    </div>
+                    <div class="form-group">
+                        <label>Tarifa de Energia (R$/kWh)</label>
+                        <input type="number" id="tec-tarifa" step="0.01" value="0.92" oninput="calcularSistema()">
+                    </div>
+                    <div class="form-group">
+                        <label>HSP Região (Horas de Sol Pleno)</label>
+                        <input type="number" id="tec-hsp" step="0.1" value="5.2" oninput="calcularSistema()">
+                    </div>
+                    <div class="form-group">
+                        <label>Eficiência do Sistema (PR %)</label>
+                        <input type="number" id="tec-eficiencia" value="80" min="60" max="95" oninput="calcularSistema()">
+                    </div>
+                    <div class="form-group">
+                        <label>Potência do Módulo/Placa (W)</label>
+                        <input type="number" id="tec-potencia-placa" value="585" step="5" oninput="calcularSistema()">
+                    </div>
+                    <div class="form-group">
+                        <label>Marca dos Módulos</label>
+                        <input type="text" id="tec-marca-placa" value="Canadian Solar / Jinko Tier 1">
+                    </div>
+                    <div class="form-group">
+                        <label>Inversor / Microinversor</label>
+                        <input type="text" id="tec-inversor" placeholder="Sugerido automaticamente">
+                    </div>
+                    <div class="form-group">
+                        <label>Garantia dos Equipamentos</label>
+                        <input type="text" id="tec-garantia" value="25 anos eficiência módulos / 10 anos inversor">
+                    </div>
+                </div>
+
+                <!-- KPIs Calculados -->
+                <div class="kpi-grid">
+                    <div class="kpi-box highlight">
+                        <div class="kpi-title">Potência do Sistema</div>
+                        <div class="kpi-value" id="res-kwp">0,00 kWp</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-title">Qtd. de Placas</div>
+                        <div class="kpi-value" id="res-placas">0 unid.</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-title">Geração Estimada</div>
+                        <div class="kpi-value" id="res-geracao">0 kWh/mês</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-title">Área Mínima</div>
+                        <div class="kpi-value" id="res-area">0 m²</div>
+                    </div>
+                    <div class="kpi-box highlight">
+                        <div class="kpi-title">Economia Anual Est.</div>
+                        <div class="kpi-value" id="res-economia">R$ 0,00</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>3. Orçamento e Condições Comerciais</h2>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Custo Kit Fotovoltaico (R$)</label>
+                        <input type="number" id="orc-kit" step="0.01" value="8500" oninput="calcularOrcamento()">
+                    </div>
+                    <div class="form-group">
+                        <label>Mão de Obra / Instalação (R$)</label>
+                        <input type="number" id="orc-instalacao" step="0.01" value="2500" oninput="calcularOrcamento()">
+                    </div>
+                    <div class="form-group">
+                        <label>Projeto, ART e Homologação (R$)</label>
+                        <input type="number" id="orc-projeto" step="0.01" value="1200" oninput="calcularOrcamento()">
+                    </div>
+                    <div class="form-group">
+                        <label>Margem / Lucro / Impostos (%)</label>
+                        <input type="number" id="orc-margem" step="1" value="25" oninput="calcularOrcamento()">
+                    </div>
+                    <div class="form-group">
+                        <label>Desconto Comercial (R$)</label>
+                        <input type="number" id="orc-desconto" step="0.01" value="0" oninput="calcularOrcamento()">
+                    </div>
+                    <div class="form-group">
+                        <label>Status do Projeto</label>
+                        <select id="orc-status">
+                            <option value="Em Negociação">Em Negociação</option>
+                            <option value="Aprovado">Aprovado</option>
+                            <option value="Instalado">Instalado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid" style="margin-top: 1rem;">
+                    <div class="form-group">
+                        <label>Condições de Pagamento / Financiamento</label>
+                        <input type="text" id="orc-pagamento" value="À vista com desconto ou em até 60x via Financiamento Solar (carência 90 dias)">
+                    </div>
+                    <div class="form-group">
+                        <label>Validade da Proposta (dias)</label>
+                        <input type="number" id="orc-validade" value="10">
+                    </div>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-box highlight">
+                        <div class="kpi-title">Valor Final ao Cliente</div>
+                        <div class="kpi-value" id="res-valor-total">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-title">Preço por Watt (R$/Wp)</div>
+                        <div class="kpi-value" id="res-r-wp">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-title">Payback Estimado (Retorno)</div>
+                        <div class="kpi-value" id="res-payback">0 anos</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-title">Parcela Est. (60x ~1.6%)</div>
+                        <div class="kpi-value" id="res-parcela">R$ 0,00/mês</div>
+                    </div>
+                </div>
+
+                <div class="actions-bar">
+                    <button type="submit" class="btn btn-primary">💾 Salvar Projeto na Memória</button>
+                    <button type="button" class="btn btn-secondary" onclick="salvarEGerarProposta()">📄 Salvar e Gerar Proposta PDF</button>
+                    <button type="button" class="btn btn-outline" onclick="limparFormulario()">Limpar Campos</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- ABA 2: PROJETOS SALVOS -->
+    <div id="tab-salvos" class="tab-content">
+        <div class="card">
+            <h2>
+                <span>Projetos Salvos na Memória do Navegador</span>
+                <div style="display:flex; gap:0.5rem;">
+                    <button class="btn btn-outline" onclick="exportarBackup()">⬇️ Exportar Backup (.json)</button>
+                    <label class="btn btn-outline" style="cursor:pointer;">
+                        ⬆️ Importar Backup
+                        <input type="file" accept=".json" style="display:none;" onchange="importarBackup(event)">
+                    </label>
+                </div>
+            </h2>
+            <p style="font-size:0.85rem; color:var(--muted); margin-bottom:1rem;">
+                Os dados ficam salvos automaticamente neste navegador. Use o botão "Exportar Backup" regularmente para guardar uma cópia de segurança.
+            </p>
+            <input type="text" id="busca-projeto" placeholder="Buscar por nome do cliente ou cidade..." oninput="renderizarTabela()" style="max-width:400px;">
+
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Cliente</th>
+                            <th>Cidade</th>
+                            <th>Potência</th>
+                            <th>Valor Total</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-projetos-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA 3: PROPOSTA COMERCIAL / PDF -->
+    <div id="tab-proposta" class="tab-content">
+        <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+            <div>
+                <strong>Pronto para enviar ao cliente!</strong>
+                <p style="font-size:0.85rem; color:var(--muted);">Clique em "Baixar / Imprimir PDF", escolha "Salvar como PDF" e depois clique em "Enviar via WhatsApp".</p>
+            </div>
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="window.print()">🖨️ Baixar / Imprimir PDF</button>
+                <button class="btn btn-success" onclick="enviarWhatsApp()">📱 Enviar via WhatsApp</button>
+            </div>
+        </div>
+
+        <!-- Documento A4 -->
+        <div id="proposta-a4">
+            <div class="prop-header">
+                <div class="prop-company">
+                    <h1 id="p-emp-nome">Sua Empresa Solar LTDA</h1>
+                    <p id="p-emp-cnpj">CNPJ: 00.000.000/0001-00</p>
+                    <p id="p-emp-contato">Tel/WhatsApp: (00) 00000-0000 | contato@suaempresa.com.br</p>
+                </div>
+                <div class="prop-meta">
+                    <strong>PROPOSTA COMERCIAL</strong><br>
+                    Nº: <span id="p-numero">001</span><br>
+                    Data: <span id="p-data">--/--/----</span><br>
+                    Validade: <span id="p-validade">10 dias</span>
+                </div>
+            </div>
+
+            <div class="prop-banner">
+                <h2 style="font-size:1.3rem; margin-bottom:0.3rem;">Projeto de Geração de Energia Solar Fotovoltaica</h2>
+                <p style="font-size:0.9rem; opacity:0.95;">Preparado exclusivamente para: <strong id="p-cli-nome">Cliente</strong> — <span id="p-cli-cidade">Cidade</span></p>
+            </div>
+
+            <div class="prop-section-title">1. Dados da Unidade Consumidora</div>
+            <div class="prop-grid-2">
+                <div class="prop-box">
+                    <strong>Cliente:</strong> <span id="p-d-nome">-</span><br>
+                    <strong>WhatsApp:</strong> <span id="p-d-whats">-</span><br>
+                    <strong>Localidade:</strong> <span id="p-d-cidade">-</span>
+                </div>
+                <div class="prop-box">
+                    <strong>Concessionária:</strong> <span id="p-d-conc">-</span><br>
+                    <strong>Consumo Médio:</strong> <span id="p-d-consumo">-</span><br>
+                    <strong>Estrutura / Telhado:</strong> <span id="p-d-telhado">-</span>
+                </div>
+            </div>
+
+            <div class="prop-section-title">2. Dimensionamento Técnico e Equipamentos</div>
+            <div class="prop-grid-2">
+                <div class="prop-box">
+                    <strong>Potência do Sistema:</strong> <span id="p-t-kwp" style="color:var(--primary-dark); font-weight:700;">-</span><br>
+                    <strong>Módulos Fotovoltaicos:</strong> <span id="p-t-placas">-</span><br>
+                    <strong>Fabricante Módulos:</strong> <span id="p-t-marca">-</span>
+                </div>
+                <div class="prop-box">
+                    <strong>Inversor:</strong> <span id="p-t-inversor">-</span><br>
+                    <strong>Geração Média Estimada:</strong> <span id="p-t-geracao" style="font-weight:700;">-</span><br>
+                    <strong>Área Mínima Necessária:</strong> <span id="p-t-area">-</span>
+                </div>
+            </div>
+            <p style="font-size:0.85rem; margin-top:0.5rem;"><strong>Garantias:</strong> <span id="p-t-garantia">-</span></p>
+
+            <div class="prop-section-title">3. Viabilidade Financeira e Retorno</div>
+            <div class="kpi-grid" style="margin-top:0.5rem;">
+                <div class="prop-box" style="text-align:center;">
+                    <div style="font-size:0.75rem; color:var(--muted); font-weight:700;">ECONOMIA ANUAL EST.</div>
+                    <div id="p-f-eco-ano" style="font-size:1.15rem; font-weight:800; color:var(--success);">-</div>
+                </div>
+                <div class="prop-box" style="text-align:center;">
+                    <div style="font-size:0.75rem; color:var(--muted); font-weight:700;">ECONOMIA EM 25 ANOS</div>
+                    <div id="p-f-eco-25" style="font-size:1.15rem; font-weight:800; color:var(--primary-dark);">-</div>
+                </div>
+                <div class="prop-box" style="text-align:center;">
+                    <div style="font-size:0.75rem; color:var(--muted); font-weight:700;">RETORNO (PAYBACK)</div>
+                    <div id="p-f-payback" style="font-size:1.15rem; font-weight:800;">-</div>
+                </div>
+            </div>
+
+            <div class="prop-section-title">4. Escopo Incluso e Investimento</div>
+            <ul style="font-size:0.88rem; margin-left:1.2rem; margin-bottom:1rem;">
+                <li>Fornecimento completo de todos os equipamentos (módulos, inversor, estruturas de fixação, cabos solares e proteções CC/CA).</li>
+                <li>Elaboração do projeto elétrico, emissão de ART (Anotação de Responsabilidade Técnica) e homologação junto à concessionária.</li>
+                <li>Instalação completa com equipe técnica especializada e configuração do aplicativo de monitoramento no celular.</li>
+            </ul>
+
+            <div class="prop-price-box">
+                <div>
+                    <div style="font-size:0.85rem; font-weight:700; color:var(--primary-dark);">INVESTIMENTO TOTAL CHAVE NA MÃO</div>
+                    <div id="p-v-pagamento" style="font-size:0.82rem; color:var(--text); margin-top:0.2rem;">-</div>
+                </div>
+                <div style="text-align:right;">
+                    <div id="p-v-total" style="font-size:1.6rem; font-weight:800; color:var(--primary-dark);">R$ 0,00</div>
+                    <div id="p-v-parcela" style="font-size:0.82rem; color:var(--muted);">-</div>
+                </div>
+            </div>
+
+            <div class="prop-footer">
+                <p><strong><span id="p-foot-emp">Sua Empresa Solar</span></strong> — Energia limpa, economia real e sustentabilidade.</p>
+                <p>Valores sujeitos à confirmação após vistoria técnica no local de instalação.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA 4: CONFIGURAÇÕES DA EMPRESA -->
+    <div id="tab-config" class="tab-content">
+        <div class="card">
+            <h2>Dados da Sua Empresa (Aparecem no Cabeçalho do PDF)</h2>
+            <form onsubmit="salvarConfigEmpresa(event)">
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Nome da Empresa</label>
+                        <input type="text" id="cfg-nome" required placeholder="Ex: Solare Energia LTDA">
+                    </div>
+                    <div class="form-group">
+                        <label>CNPJ</label>
+                        <input type="text" id="cfg-cnpj" placeholder="00.000.000/0001-00">
+                    </div>
+                    <div class="form-group">
+                        <label>Telefone / WhatsApp Comercial</label>
+                        <input type="text" id="cfg-tel" placeholder="(62) 99999-9999">
+                    </div>
+                    <div class="form-group">
+                        <label>E-mail / Site</label>
+                        <input type="text" id="cfg-email" placeholder="contato@empresa.com.br">
+                    </div>
+                </div>
+                <div class="actions-bar">
+                    <button type="submit" class="btn btn-primary">💾 Salvar Dados da Empresa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Estado Global
+    let projetos = JSON.parse(localStorage.getItem('solarpro_projetos')) || [];
+    let configEmpresa = JSON.parse(localStorage.getItem('solarpro_empresa')) || {
+        nome: 'SolarPro Energia Fotovoltaica',
+        cnpj: '00.000.000/0001-00',
+        tel: '(62) 99999-0000',
+        email: 'contato@solarpro.com.br'
+    };
+    let projetoAtualProposta = null;
+
+    // Utilitário de Formatação Moeda
+    const formatarMoeda = (valor) => {
+        return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    };
+
+    // Alternar Abas
+    function mudarAba(abaId, btnElement) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+        document.getElementById('tab-' + abaId).classList.add('active');
+        if (btnElement) btnElement.classList.add('active');
+
+        if (abaId === 'salvos') renderizarTabela();
+        if (abaId === 'proposta' && !projetoAtualProposta) {
+            preencherProposta(coletarDadosFormulario());
+        }
+    }
+
+    // Cálculo Técnico Solar
+    function calcularSistema() {
+        const consumo = parseFloat(document.getElementById('tec-consumo').value) || 0;
+        const padrao = parseFloat(document.getElementById('cli-padrao').value) || 30;
+        const tarifa = parseFloat(document.getElementById('tec-tarifa').value) || 0.90;
+        const hsp = parseFloat(document.getElementById('tec-hsp').value) || 5.0;
+        const eficiencia = (parseFloat(document.getElementById('tec-eficiencia').value) || 80) / 100;
+        const potenciaPlacaW = parseFloat(document.getElementById('tec-potencia-placa').value) || 550;
+
+        // Consumo a compensar (descontando custo de disponibilidade mínimo)
+        const consumoCompensar = Math.max(consumo - padrao, consumo * 0.85);
+        
+        // Potência necessária (kWp) = Consumo / (HSP * 30 * Eficiência)
+        const kwpNecessario = consumoCompensar / (hsp * 30 * eficiencia);
+        const qtdPlacas = Math.max(2, Math.ceil((kwpNecessario * 1000) / potenciaPlacaW));
+        const kwpReal = (qtdPlacas * potenciaPlacaW) / 1000;
+
+        // Geração estimada com as placas reais
+        const geracaoEstimada = Math.round(kwpReal * hsp * 30 * eficiencia);
+        const areaMinima = Math.ceil(qtdPlacas * 2.6); // ~2.6m² por placa moderna com folga
+        const economiaMensal = Math.min(consumo, geracaoEstimada) * tarifa;
+        const economiaAnual = economiaMensal * 12;
+
+        // Sugestão automática de inversor se o campo estiver vazio ou padrão
+        const invInput = document.getElementById('tec-inversor');
+        if (!invInput.dataset.manual) {
+            const potInv = Math.max(2, Math.ceil(kwpReal * 0.85));
+            invInput.value = `Inversor String ${potInv} kW Monofásico/Trifásico (Wi-Fi incluso)`;
+        }
+
+        // Atualiza tela
+        document.getElementById('res-kwp').innerText = kwpReal.toFixed(2).replace('.', ',') + ' kWp';
+        document.getElementById('res-placas').innerText = `${qtdPlacas} unid. (${potenciaPlacaW}W)`;
+        document.getElementById('res-geracao').innerText = `${geracaoEstimada} kWh/mês`;
+        document.getElementById('res-area').innerText = `${areaMinima} m²`;
+        document.getElementById('res-economia').innerText = formatarMoeda(economiaAnual);
+
+        calcularOrcamento(kwpReal, economiaAnual);
+    }
+
+    document.getElementById('tec-inversor').addEventListener('input', function() {
+        this.dataset.manual = "true";
+    });
+
+    // Cálculo Financeiro / Orçamento
+    function calcularOrcamento(kwpParam, ecoAnualParam) {
+        const kit = parseFloat(document.getElementById('orc-kit').value) || 0;
+        const instalacao = parseFloat(document.getElementById('orc-instalacao').value) || 0;
+        const projeto = parseFloat(document.getElementById('orc-projeto').value) || 0;
+        const margem = (parseFloat(document.getElementById('orc-margem').value) || 0) / 100;
+        const desconto = parseFloat(document.getElementById('orc-desconto').value) || 0;
+
+        const custoBase = kit + instalacao + projeto;
+        const valorComMargem = custoBase * (1 + margem);
+        const valorFinal = Math.max(0, valorComMargem - desconto);
+
+        // Recupera kWp e Economia da tela se não passados
+        const kwpText = document.getElementById('res-kwp').innerText.replace(' kWp', '').replace(',', '.');
+        const kwp = kwpParam || parseFloat(kwpText) || 1;
+        
+        const ecoText = document.getElementById('res-economia').innerText.replace(/[^\d,]/g, '').replace(',', '.');
+        const ecoAnual = ecoAnualParam || parseFloat(ecoText) || 1;
+
+        const precoWatt = valorFinal / (kwp * 1000);
+        const paybackAnos = valorFinal / ecoAnual;
+        
+        // Parcela estimada 60x com taxa ~1.55% a.m. (fator Price ~0.0257)
+        const parcela60x = valorFinal * 0.0257;
+
+        document.getElementById('res-valor-total').innerText = formatarMoeda(valorFinal);
+        document.getElementById('res-r-wp').innerText = formatarMoeda(precoWatt) + '/Wp';
+        document.getElementById('res-payback').innerText = paybackAnos.toFixed(1).replace('.', ',') + ' anos';
+        document.getElementById('res-parcela').innerText = formatarMoeda(parcela60x) + '/mês';
+    }
+
+    // Coletar todos os dados atuais
+    function coletarDadosFormulario() {
+        return {
+            id: document.getElementById('projeto-id').value || Date.now().toString(),
+            data: new Date().toLocaleDateString('pt-BR'),
+            cliente: {
+                nome: document.getElementById('cli-nome').value || 'Cliente Exemplo',
+                whatsapp: document.getElementById('cli-whatsapp').value || '',
+                cidade: document.getElementById('cli-cidade').value || '',
+                concessionaria: document.getElementById('cli-concessionaria').value || 'Local',
+                padrao: document.getElementById('cli-padrao').value,
+                telhado: document.getElementById('cli-telhado').value
+            },
+            tecnico: {
+                consumo: document.getElementById('tec-consumo').value,
+                tarifa: document.getElementById('tec-tarifa').value,
+                hsp: document.getElementById('tec-hsp').value,
+                eficiencia: document.getElementById('tec-eficiencia').value,
+                potenciaPlaca: document.getElementById('tec-potencia-placa').value,
+                marcaPlaca: document.getElementById('tec-marca-placa').value,
+                inversor: document.getElementById('tec-inversor').value,
+                garantia: document.getElementById('tec-garantia').value,
+                kwpTexto: document.getElementById('res-kwp').innerText,
+                placasTexto: document.getElementById('res-placas').innerText,
+                geracaoTexto: document.getElementById('res-geracao').innerText,
+                areaTexto: document.getElementById('res-area').innerText,
+                economiaTexto: document.getElementById('res-economia').innerText
+            },
+            orcamento: {
+                kit: document.getElementById('orc-kit').value,
+                instalacao: document.getElementById('orc-instalacao').value,
+                projeto: document.getElementById('orc-projeto').value,
+                margem: document.getElementById('orc-margem').value,
+                desconto: document.getElementById('orc-desconto').value,
+                status: document.getElementById('orc-status').value,
+                pagamento: document.getElementById('orc-pagamento').value,
+                validade: document.getElementById('orc-validade').value,
+                valorTotalTexto: document.getElementById('res-valor-total').innerText,
+                paybackTexto: document.getElementById('res-payback').innerText,
+                parcelaTexto: document.getElementById('res-parcela').innerText
+            }
+        };
+    }
+
+    // Salvar Projeto no LocalStorage
+    function salvarProjeto(event) {
+        if (event) event.preventDefault();
+        const dados = coletarDadosFormulario();
+        const index = projetos.findIndex(p => p.id === dados.id);
+
+        if (index >= 0) {
+            projetos[index] = dados;
+        } else {
+            projetos.unshift(dados);
+        }
+
+        localStorage.setItem('solarpro_projetos', JSON.stringify(projetos));
+        document.getElementById('projeto-id').value = dados.id;
+        atualizarContador();
+        alert('✅ Projeto salvo na memória com sucesso!');
+        return dados;
+    }
+
+    function salvarEGerarProposta() {
+        const nome = document.getElementById('cli-nome').value;
+        if (!nome) {
+            alert('Por favor, preencha pelo menos o Nome do Cliente antes de gerar a proposta.');
+            return;
+        }
+        const dados = salvarProjeto();
+        abrirProposta(dados.id);
+    }
+
+    // Preencher Folha A4 da Proposta
+    function preencherProposta(p) {
+        projetoAtualProposta = p;
+        document.getElementById('p-emp-nome').innerText = configEmpresa.nome;
+        document.getElementById('p-emp-cnpj').innerText = 'CNPJ: ' + configEmpresa.cnpj;
+        document.getElementById('p-emp-contato').innerText = `WhatsApp: ${configEmpresa.tel} | ${configEmpresa.email}`;
+        document.getElementById('p-foot-emp').innerText = configEmpresa.nome;
+
+        document.getElementById('p-numero').innerText = p.id.slice(-4);
+        document.getElementById('p-data').innerText = p.data;
+        document.getElementById('p-validade').innerText = p.orcamento.validade + ' dias';
+
+        document.getElementById('p-cli-nome').innerText = p.cliente.nome;
+        document.getElementById('p-cli-cidade').innerText = p.cliente.cidade;
+
+        document.getElementById('p-d-nome').innerText = p.cliente.nome;
+        document.getElementById('p-d-whats').innerText = p.cliente.whatsapp;
+        document.getElementById('p-d-cidade').innerText = p.cliente.cidade;
+        document.getElementById('p-d-conc').innerText = p.cliente.concessionaria;
+        document.getElementById('p-d-consumo').innerText = p.tecnico.consumo + ' kWh/mês';
+        document.getElementById('p-d-telhado').innerText = p.cliente.telhado;
+
+        document.getElementById('p-t-kwp').innerText = p.tecnico.kwpTexto;
+        document.getElementById('p-t-placas').innerText = p.tecnico.placasTexto;
+        document.getElementById('p-t-marca').innerText = p.tecnico.marcaPlaca;
+        document.getElementById('p-t-inversor').innerText = p.tecnico.inversor;
+        document.getElementById('p-t-geracao').innerText = p.tecnico.geracaoTexto;
+        document.getElementById('p-t-area').innerText = p.tecnico.areaTexto;
+        document.getElementById('p-t-garantia').innerText = p.tecnico.garantia;
+
+        // Economia 25 anos
+        const ecoAnualNum = parseFloat(p.tecnico.economiaTexto.replace(/[^\d,]/g, '').replace(',', '.')) || 0;
+        document.getElementById('p-f-eco-ano').innerText = p.tecnico.economiaTexto;
+        document.getElementById('p-f-eco-25').innerText = formatarMoeda(ecoAnualNum * 25);
+        document.getElementById('p-f-payback').innerText = p.orcamento.paybackTexto;
+
+        document.getElementById('p-v-total').innerText = p.orcamento.valorTotalTexto;
+        document.getElementById('p-v-pagamento').innerText = p.orcamento.pagamento;
+        document.getElementById('p-v-parcela').innerText = 'Ou financiamento est. em ' + p.orcamento.parcelaTexto;
+    }
+
+    function abrirProposta(id) {
+        const proj = projetos.find(p => p.id === id);
+        if (proj) {
+            preencherProposta(proj);
+            const btnProposta = document.querySelectorAll('nav button')[2];
+            mudarAba('proposta', btnProposta);
+        }
+    }
+
+    // Enviar via WhatsApp
+    function enviarWhatsApp() {
+        const p = projetoAtualProposta || coletarDadosFormulario();
+        const telLimpo = (p.cliente.whatsapp || '').replace(/\D/g, '');
+        
+        if (!telLimpo) {
+            alert('Este cliente não possui número de WhatsApp cadastrado.');
+            return;
+        }
+
+        const telComDDI = telLimpo.startsWith('55') ? telLimpo : '55' + telLimpo;
+        const mensagem = `Olá *${p.cliente.nome}*, tudo bem? ☀️\n\nSegue a proposta comercial do seu projeto de Energia Solar elaborada pela *${configEmpresa.nome}*:\n\n` +
+            `⚡ *Potência do Sistema:* ${p.tecnico.kwpTexto}\n` +
+            `🔲 *Equipamentos:* ${p.tecnico.placasTexto}\n` +
+            `📈 *Geração Estimada:* ${p.tecnico.geracaoTexto}\n` +
+            `💰 *Economia Anual Est.:* ${p.tecnico.economiaTexto}\n` +
+            `✅ *Investimento Total:* ${p.orcamento.valorTotalTexto}\n\n` +
+            `Estou enviando o arquivo PDF detalhado logo abaixo. Qualquer dúvida estou à disposição!`;
+
+        const url = `https://wa.me/${telComDDI}?text=${encodeURIComponent(mensagem)}`;
+        window.open(url, '_blank');
+    }
+
+    // Tabela de Projetos Salvos
+    function renderizarTabela() {
+        const tbody = document.getElementById('lista-projetos-tbody');
+        const termo = (document.getElementById('busca-projeto').value || '').toLowerCase();
+        tbody.innerHTML = '';
+
+        const filtrados = projetos.filter(p => 
+            p.cliente.nome.toLowerCase().includes(termo) || 
+            p.cliente.cidade.toLowerCase().includes(termo)
+        );
+
+        if (filtrados.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:2rem; color:var(--muted);">Nenhum projeto encontrado na memória.</td></tr>';
+            return;
+        }
+
+        filtrados.forEach(p => {
+            const badgeClass = p.orcamento.status === 'Aprovado' || p.orcamento.status === 'Instalado' ? 'badge-approved' : 'badge-pending';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${p.data}</td>
+                <td><strong>${p.cliente.nome}</strong><br><small style="color:var(--muted)">${p.cliente.whatsapp}</small></td>
+                <td>${p.cliente.cidade}</td>
+                <td>${p.tecnico.kwpTexto}</td>
+                <td><strong>${p.orcamento.valorTotalTexto}</strong></td>
+                <td><span class="badge ${badgeClass}">${p.orcamento.status}</span></td>
+                <td style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                    <button class="btn btn-outline" style="padding:0.35rem 0.6rem; font-size:0.8rem;" onclick="editarProjeto('${p.id}')">✏️ Editar</button>
+                    <button class="btn btn-secondary" style="padding:0.35rem 0.6rem; font-size:0.8rem;" onclick="abrirProposta('${p.id}')">📄 PDF</button>
+                    <button class="btn btn-danger" style="padding:0.35rem 0.6rem; font-size:0.8rem;" onclick="excluirProjeto('${p.id}')">🗑️</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function editarProjeto(id) {
+        const p = projetos.find(item => item.id === id);
+        if (!p) return;
+
+        document.getElementById('projeto-id').value = p.id;
+        document.getElementById('cli-nome').value = p.cliente.nome;
+        document.getElementById('cli-whatsapp').value = p.cliente.whatsapp;
+        document.getElementById('cli-cidade').value = p.cliente.cidade;
+        document.getElementById('cli-concessionaria').value = p.cliente.concessionaria;
+        document.getElementById('cli-padrao').value = p.cliente.padrao;
+        document.getElementById('cli-telhado').value = p.cliente.telhado;
+
+        document.getElementById('tec-consumo').value = p.tecnico.consumo;
+        document.getElementById('tec-tarifa').value = p.tecnico.tarifa;
+        document.getElementById('tec-hsp').value = p.tecnico.hsp;
+        document.getElementById('tec-eficiencia').value = p.tecnico.eficiencia;
+        document.getElementById('tec-potencia-placa').value = p.tecnico.potenciaPlaca;
+        document.getElementById('tec-marca-placa').value = p.tecnico.marcaPlaca;
+        document.getElementById('tec-inversor').value = p.tecnico.inversor;
+        document.getElementById('tec-inversor').dataset.manual = "true";
+        document.getElementById('tec-garantia').value = p.tecnico.garantia;
+
+        document.getElementById('orc-kit').value = p.orcamento.kit;
+        document.getElementById('orc-instalacao').value = p.orcamento.instalacao;
+        document.getElementById('orc-projeto').value = p.orcamento.projeto;
+        document.getElementById('orc-margem').value = p.orcamento.margem;
+        document.getElementById('orc-desconto').value = p.orcamento.desconto;
+        document.getElementById('orc-status').value = p.orcamento.status;
+        document.getElementById('orc-pagamento').value = p.orcamento.pagamento;
+        document.getElementById('orc-validade').value = p.orcamento.validade;
+
+        calcularSistema();
+        const btnNovo = document.querySelectorAll('nav button')[0];
+        mudarAba('novo', btnNovo);
+    }
+
+    function excluirProjeto(id) {
+        if (confirm('Tem certeza que deseja excluir este projeto da memória?')) {
+            projetos = projetos.filter(p => p.id !== id);
+            localStorage.setItem('solarpro_projetos', JSON.stringify(projetos));
+            atualizarContador();
+            renderizarTabela();
+        }
+    }
+
+    function limparFormulario() {
+        document.getElementById('form-projeto').reset();
+        document.getElementById('projeto-id').value = '';
+        delete document.getElementById('tec-inversor').dataset.manual;
+        calcularSistema();
+    }
+
+    // Backup e Restauração
+    function exportarBackup() {
+        const dadosStr = JSON.stringify({ empresa: configEmpresa, projetos: projetos }, null, 2);
+        const blob = new Blob([dadosStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `backup_solarpro_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+    }
+
+    function importarBackup(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const conteudo = JSON.parse(e.target.result);
+                if (conteudo.projetos) {
+                    projetos = conteudo.projetos;
+                    localStorage.setItem('solarpro_projetos', JSON.stringify(projetos));
+                }
+                if (conteudo.empresa) {
+                    configEmpresa = conteudo.empresa;
+                    localStorage.setItem('solarpro_empresa', JSON.stringify(configEmpresa));
+                    carregarConfigEmpresa();
+                }
+                atualizarContador();
+                renderizarTabela();
+                alert('✅ Backup restaurado com sucesso!');
+            } catch (err) {
+                alert('❌ Arquivo inválido.');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    // Configurações da Empresa
+    function carregarConfigEmpresa() {
+        document.getElementById('cfg-nome').value = configEmpresa.nome || '';
+        document.getElementById('cfg-cnpj').value = configEmpresa.cnpj || '';
+        document.getElementById('cfg-tel').value = configEmpresa.tel || '';
+        document.getElementById('cfg-email').value = configEmpresa.email || '';
+    }
+
+    function salvarConfigEmpresa(event) {
+        event.preventDefault();
+        configEmpresa = {
+            nome: document.getElementById('cfg-nome').value,
+            cnpj: document.getElementById('cfg-cnpj').value,
+            tel: document.getElementById('cfg-tel').value,
+            email: document.getElementById('cfg-email').value
+        };
+        localStorage.setItem('solarpro_empresa', JSON.stringify(configEmpresa));
+        alert('✅ Dados da empresa salvos!');
+    }
+
+    function atualizarContador() {
+        document.getElementById('contador-projetos').innerText = projetos.length;
+    }
+
+    // Inicialização
+    window.onload = function() {
+        carregarConfigEmpresa();
+        atualizarContador();
+        calcularSistema();
+    };
+</script>
+
+</body>
+</html>
